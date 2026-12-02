@@ -254,14 +254,14 @@ describe("Codex GPT-6 Sol/Luna transport", () => {
     expect(body.reasoning.effort).toBe("max");
   });
 
-  it("sends GPT-6.1 Sol on the full transport so tool calls can run in parallel", () => {
+  it.each(["gpt-6.1-sol", "gpt-6.2-sol", "gpt-6.2-sol[1m]"])("sends %s on the full transport so tool calls can run in parallel", (model) => {
     const executor = new CodexExecutor();
     const tool = { type: "function", name: "run", parameters: { type: "object", properties: {} } };
-    const body = executor.transformRequest("gpt-6.1-sol", {
-      model: "gpt-6.1-sol", input: "hello", instructions: "Do the task", tools: [tool], parallel_tool_calls: false,
+    const body = executor.transformRequest(model, {
+      model, input: "hello", instructions: "Do the task", tools: [tool], parallel_tool_calls: false,
     }, true, credentials);
 
-    expect(executor.buildHeaders(credentials, true, null, "gpt-6.1-sol")["x-openai-internal-codex-responses-lite"]).toBeUndefined();
+    expect(executor.buildHeaders(credentials, true, null, model)["x-openai-internal-codex-responses-lite"]).toBeUndefined();
     expect(body.parallel_tool_calls).toBeUndefined();
     expect(body.tools).toEqual([expect.objectContaining({ name: "run" })]);
     expect(body.input[0].type).not.toBe("additional_tools");
